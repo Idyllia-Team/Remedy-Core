@@ -23,4 +23,4 @@ public abstract class MouseHandlerMixin {
     }
 }
 
-6. ?
+6. Сделать так чтобы ванильные частицы от зелий не спавнились от 1 лица
