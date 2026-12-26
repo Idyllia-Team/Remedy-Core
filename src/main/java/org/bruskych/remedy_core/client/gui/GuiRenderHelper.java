@@ -189,6 +189,108 @@ public class GuiRenderHelper {
     }
 
     /**
+     * Renders a scalable GUI element using Tiled Nine-Slice technology.
+     * Unlike {@link #renderNineSlice}, the edges and center are repeated (tiled) at 1:1 pixel scale
+     * instead of stretched, preserving pixel patterns such as checkerboards and gradients.
+     *
+     * @param graphics     Minecraft rendering context
+     * @param texture      Path to the PNG texture file
+     * @param x            X coordinate of the top-left corner on the screen
+     * @param y            Y coordinate of the top-left corner on the screen
+     * @param width        Total width of the entire panel
+     * @param height       Total height of the entire panel
+     * @param u            Starting X (U) on the PNG texture itself
+     * @param v            Starting Y (V) on the PNG texture itself
+     * @param cornerLength Size of the unscalable corner (in pixels)
+     * @param centerLength Size of the repeating tile unit on the PNG (e.g., 2 for a 2px checkerboard)
+     */
+    public static void renderTiledNineSlice(
+            GuiGraphics graphics,
+            ResourceLocation texture,
+            int x,
+            int y,
+            int width,
+            int height,
+            int u,
+            int v,
+            int cornerLength,
+            int centerLength
+    ) {
+        int cornerAndCenter = cornerLength + centerLength;
+        int innerWidth = Math.max(0, width - cornerLength * 2);
+        int innerHeight = Math.max(0, height - cornerLength * 2);
+        int cornerPlusInnerWidth = cornerLength + innerWidth;
+        int cornerPlusInnerHeight = cornerLength + innerHeight;
+
+        // Top-Left corner (fixed)
+        graphics.blit(texture, x, y, cornerLength, cornerLength, u, v, cornerLength, cornerLength, 256, 256);
+
+        // Top edge (tiled horizontally by centerLength)
+        blitTiled(graphics, texture, x + cornerLength, y, innerWidth, cornerLength, u + cornerLength, v, centerLength, cornerLength);
+
+        // Top-Right corner (fixed)
+        graphics.blit(texture, x + cornerPlusInnerWidth, y, cornerLength, cornerLength, u + cornerAndCenter, v, cornerLength, cornerLength, 256, 256);
+
+        // Left edge (tiled vertically by centerLength)
+        blitTiled(graphics, texture, x, y + cornerLength, cornerLength, innerHeight, u, v + cornerLength, cornerLength, centerLength);
+
+        // Center area (tiled both horizontally and vertically by centerLength)
+        blitTiled(graphics, texture, x + cornerLength, y + cornerLength, innerWidth, innerHeight, u + cornerLength, v + cornerLength, centerLength, centerLength);
+
+        // Right edge (tiled vertically by centerLength)
+        blitTiled(graphics, texture, x + cornerPlusInnerWidth, y + cornerLength, cornerLength, innerHeight, u + cornerAndCenter, v + cornerLength, cornerLength, centerLength);
+
+        // Bottom-Left corner (fixed)
+        graphics.blit(texture, x, y + cornerPlusInnerHeight, cornerLength, cornerLength, u, v + cornerAndCenter, cornerLength, cornerLength, 256, 256);
+
+        // Bottom edge (tiled horizontally by centerLength)
+        blitTiled(graphics, texture, x + cornerLength, y + cornerPlusInnerHeight, innerWidth, cornerLength, u + cornerLength, v + cornerAndCenter, centerLength, cornerLength);
+
+        // Bottom-Right corner (fixed)
+        graphics.blit(texture, x + cornerPlusInnerWidth, y + cornerPlusInnerHeight, cornerLength, cornerLength, u + cornerAndCenter, v + cornerAndCenter, cornerLength, cornerLength, 256, 256);
+    }
+
+    /**
+     * Repeats (tiles) a texture region across the target rectangle at 1:1 pixel scale without stretching,
+     * cleanly clipping the final row or column if the area is not an exact multiple of the tile size.
+     */
+    private static void blitTiled(
+            GuiGraphics graphics,
+            ResourceLocation texture,
+            int x,
+            int y,
+            int width,
+            int height,
+            int u,
+            int v,
+            int tileW,
+            int tileH
+    ) {
+        if (width <= 0 || height <= 0 || tileW <= 0 || tileH <= 0) {
+            return;
+        }
+        for (int dy = 0; dy < height; dy += tileH) {
+            int drawH = Math.min(tileH, height - dy);
+            for (int dx = 0; dx < width; dx += tileW) {
+                int drawW = Math.min(tileW, width - dx);
+                graphics.blit(
+                        texture,
+                        x + dx,
+                        y + dy,
+                        drawW,
+                        drawH,
+                        u,
+                        v,
+                        drawW,
+                        drawH,
+                        256,
+                        256
+                );
+            }
+        }
+    }
+
+    /**
      * A standard scrolling text display made publicly available for screens.
      */
     public static void renderScrollingString(GuiGraphics graphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color, boolean dropShadow) {
