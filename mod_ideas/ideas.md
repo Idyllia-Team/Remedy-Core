@@ -26,3 +26,7 @@ public abstract class MouseHandlerMixin {
 6. Сделать так чтобы ванильные частицы от зелий не спавнились от 1 лица
 
 7. Новый экран создания и захода в мир
+
+8. OpenGL сделать как мод чисто для шейдеров
+   - https://www.curseforge.com/minecraft/mc-mods/gla
+   - https://www.curseforge.com/minecraft/mc-mods/slipstream
