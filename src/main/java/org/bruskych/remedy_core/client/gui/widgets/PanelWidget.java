@@ -85,14 +85,14 @@ public class PanelWidget {
         );
 
         // Render all child elements (buttons, text) attached to this panel
-        for (AbstractWidget child : children) {
+        for (AbstractWidget child : new ArrayList<>(children)) {
             child.render(graphics, mouseX, mouseY, partialTick);
         }
     }
 
     // Passes mouse clicks to the panel's child elements
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (GuiEventListener child : children) {
+        for (GuiEventListener child : new ArrayList<>(children)) {
             if (child.mouseClicked(mouseX, mouseY, button)) {
                 return true;
             }
